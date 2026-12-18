@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Irrigation System - Farmer View</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Telugu", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .badge.on {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .alert-banner {
+      display: none;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .alert-banner.visible {
+      display: block;
+    }
+
+    .threshold-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .threshold-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .threshold-controls input[type="range"] {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 2px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .card.low-moisture {
+      border-color: #f59e0b;
+    }
+
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .zone-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .crop-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .crop-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .advice-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .advice-box.needs-water {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .sub-text {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .tank-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .tank-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #0284c7;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .tank-bar-fill.low {
+      background: #f59e0b;
+    }
+
+    .refill-btn {
+      margin-top: 8px;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .refill-btn:hover {
+      background: #bae6fd;
+    }
+
+    .switch-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      background: #2563eb;
+      transition: background 0.2s ease;
+    }
+
+    .switch-btn.running {
+      background: #dc2626;
+    }
+
+    .switch-btn:hover {
+      opacity: 0.92;
+    }
+
+    .log-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .log-list li:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="pageTitle">Smart Irrigation System</h1>
+      <div class="header-actions">
+        <button id="langToggleBtn" class="lang-btn" type="button">తెలుగు</button>
+        <span id="systemStatus" class="badge">All Valves OFF</span>
+      </div>
+    </header>
+
+    <div id="alertBanner" class="alert-banner"></div>
+
+    <section class="threshold-card">
+      <div>
+        <div id="thresholdCardLabel" class="label" style="margin-bottom: 2px;">Moisture Warning Threshold</div>
+        <strong id="thresholdSummaryText">Alert when soil drops below 30%</strong>
+      </div>
+      <div class="threshold-controls">
+        <input id="thresholdSlider" type="range" min="15" max="75" value="30" />
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div id="zone1Card" class="card">
+        <div class="zone-header">
+          <h2 id="zone1Title" class="zone-title">Zone 1</h2>
+          <span id="zone1Badge" class="badge">OFF</span>
+        </div>
+        <div class="crop-row">
+          <span id="zone1CropLabel" class="label" style="margin: 0;">Crop Preset</span>
+          <select id="zone1CropSelect" class="crop-select">
+            <option value="vegetables" selected>Vegetables (40%)</option>
+            <option value="paddy">Paddy / Rice (60%)</option>
+            <option value="cotton">Cotton / Groundnut (30%)</option>
+            <option value="custom">Custom Slider</option>
+          </select>
+        </div>
+        <div id="zone1MoistureLabel" class="label">Soil Moisture</div>
+        <div id="zone1Moisture" class="value">42%</div>
+        <div id="zone1Advice" class="advice-box">Soil moisture is healthy. No water needed right now.</div>
+        <button id="zone1Btn" class="switch-btn" type="button">Turn Zone 1 ON</button>
+      </div>
+
+      <div id="zone2Card" class="card">
+        <div class="zone-header">
+          <h2 id="zone2Title" class="zone-title">Zone 2</h2>
+          <span id="zone2Badge" class="badge">OFF</span>
+        </div>
+        <div class="crop-row">
+          <span id="zone2CropLabel" class="label" style="margin: 0;">Crop Preset</span>
+          <select id="zone2CropSelect" class="crop-select">
+            <option value="vegetables" selected>Vegetables (40%)</option>
+            <option value="paddy">Paddy / Rice (60%)</option>
+            <option value="cotton">Cotton / Groundnut (30%)</option>
+            <option value="custom">Custom Slider</option>
+          </select>
+        </div>
+        <div id="zone2MoistureLabel" class="label">Soil Moisture</div>
+        <div id="zone2Moisture" class="value">28%</div>
+        <div id="zone2Advice" class="advice-box needs-water">Dry soil: Turn water ON for this crop.</div>
+        <button id="zone2Btn" class="switch-btn" type="button">Turn Zone 2 ON</button>
+      </div>
+    </section>
+
+    <section class="grid-metrics">
+      <div class="card">
+        <div id="tankCardLabel" class="label">Water Tank Level</div>
+        <div id="tankLevelValue" class="value">100%</div>
+        <div class="tank-bar-bg">
+          <div id="tankBarFill" class="tank-bar-fill"></div>
+        </div>
+        <div id="tankLitersText" class="sub-text">500.0 L / 500 L</div>
+        <button id="refillTankBtn" class="refill-btn" type="button">Refill Tank</button>
+      </div>
+
+      <div class="card">
+        <div id="waterUsedLabel" class="label">Total Water Used</div>
+        <div id="waterUsedValue" class="value">0.0 L</div>
+        <div id="waterUsedSub" class="sub-text">Cumulative session usage</div>
+      </div>
+
+      <div class="card">
+        <div id="flowCardLabel" class="label">Total Water Flow</div>
+        <div id="flowValue" class="value">0.0 L/min</div>
+        <div id="flowSub" class="sub-text">Active flow rate</div>
+      </div>
+
+      <div class="card">
+        <div id="tempCardLabel" class="label">Ambient Temperature</div>
+        <div id="tempValue" class="value">29.5°C</div>
+        <div id="activeCountText" class="sub-text">Active Zones: 0 / 2</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div id="logCardLabel" class="label">Activity Log</div>
+      <ul id="activityLog" class="log-list">
+        <li id="initialLogItem">System ready with crop presets, plain advice, and English/Telugu support.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const TANK_CAPACITY_LITERS = 500;
+    const UPDATE_INTERVAL_SECONDS = 3;
+
+    const CROP_THRESHOLDS = {
+      vegetables: 40,
+      paddy: 60,
+      cotton: 30,
+    };
+
+    const TEXT = {
+      en: {
+        pageTitle: "Smart Irrigation System",
+        switchLangBtn: "తెలుగు",
+        allOff: "All Valves OFF",
+        zonesOn: (count) => `${count} Zone${count > 1 ? "s" : ""} ON`,
+        thresholdLabel: "Moisture Warning Threshold",
+        thresholdSummary: (val) => `Alert when soil drops below ${val}%`,
+        cropLabel: "Crop Preset",
+        crops: {
+          vegetables: "Vegetables (40%)",
+          paddy: "Paddy / Rice (60%)",
+          cotton: "Cotton / Groundnut (30%)",
+          custom: "Custom Slider",
+        },
+        soilMoisture: "Soil Moisture",
+        lowMoistureBadge: "LOW MOISTURE",
+        onLowBadge: "ON (LOW)",
+        onBadge: "ON",
+        offBadge: "OFF",
+        adviceDry: (cropName, threshold) => `Dry soil for ${cropName} (below ${threshold}%): Turn water ON.`,
+        adviceWatering: (moisture, threshold) => `Watering in progress (${moisture}% / target ${threshold}%+).`,
+        adviceHealthy: "Soil moisture is healthy. No water needed right now.",
+        turnOn: (zoneName) => `Turn ${zoneName} ON`,
+        turnOff: (zoneName) => `Turn ${zoneName} OFF`,
+        tankLabel: "Water Tank Level",
+        refillBtn: "Refill Tank",
+        waterUsedLabel: "Total Water Used",
+        waterUsedSub: "Cumulative session usage",
+        flowLabel: "Total Water Flow",
+        flowSub: "Active flow rate",
+        tempLabel: "Ambient Temperature",
+        activeZones: (count) => `Active Zones: ${count} / 2`,
+        logLabel: "Activity Log",
+        bannerPrefix: "System Warning: ",
+        zoneWarnText: (zoneName, moisture, threshold) => `${zoneName} (${moisture}%) below ${threshold}%`,
+        tankWarnText: (pct) => `Water tank low (${pct}%)`,
+      },
+      te: {
+        pageTitle: "స్మార్ట్ నీటిపారుదల వ్యవస్థ",
+        switchLangBtn: "English",
+        allOff: "వాల్వ్‌లు అన్నీ ఆఫ్‌లో ఉన్నాయి",
+        zonesOn: (count) => `${count} జోన్${count > 1 ? "లు" : ""} ఆన్‌లో ఉన్నాయి`,
+        thresholdLabel: "నేల తేమ హెచ్చరిక పరిమితి",
+        thresholdSummary: (val) => `తేమ ${val}% కంటే తగ్గితే హెచ్చరించు`,
+        cropLabel: "పంట ఎంపిక",
+        crops: {
+          vegetables: "కూరగాయలు (40%)",
+          paddy: "వరి / వరి పైరు (60%)",
+          cotton: "పత్తి / వేరుశనగ (30%)",
+          custom: "కస్టమ్ స్లైడర్",
+        },
+        soilMoisture: "నేల తేమ",
+        lowMoistureBadge: "తేమ తక్కువ",
+        onLowBadge: "ఆన్ (తక్కువ)",
+        onBadge: "ఆన్",
+        offBadge: "ఆఫ్",
+        adviceDry: (cropName, threshold) => `${cropName} కోసం నేల పొడిగా ఉంది (${threshold}% కంటే తక్కువ): నీరు ఆన్ చేయండి.`,
+        adviceWatering: (moisture, threshold) => `నీరు పారుతోంది (${moisture}% / లక్ష్యం ${threshold}%+).`,
+        adviceHealthy: "నేల తేమ సరిపడా ఉంది. ఇప్పుడే నీరు అవసరం లేదు.",
+        turnOn: (zoneName) => `${zoneName} ఆన్ చేయండి`,
+        turnOff: (zoneName) => `${zoneName} ఆఫ్ చేయండి`,
+        tankLabel: "నీటి ట్యాంక్ స్థాయి",
+        refillBtn: "ట్యాంక్ నింపండి",
+        waterUsedLabel: "మొత్తం వాడిన నీరు",
+        waterUsedSub: "ఈ సెషన్‌లో వాడిన మొత్తం లీటర్లు",
+        flowLabel: "మొత్తం నీటి ప్రవాహం",
+        flowSub: "ప్రస్తుత ప్రవాహ వేగం",
+        tempLabel: "వాతావరణ ఉష్ణోగ్రత",
+        activeZones: (count) => `చురుకైన జోన్లు: ${count} / 2`,
+        logLabel: "కార్యాచరణ లాగ్",
+        bannerPrefix: "వ్యవస్థ హెచ్చరిక: ",
+        zoneWarnText: (zoneName, moisture, threshold) => `${zoneName} (${moisture}%) ${threshold}% కంటే తక్కువ`,
+        tankWarnText: (pct) => `నీటి ట్యాంక్ తక్కువగా ఉంది (${pct}%)`,
+      },
+    };
+
+    let currentLang = "en";
+    let moistureThreshold = 40;
+    let tankLiters = 500;
+    let totalWaterUsed = 0;
+    let tankLowAlerted = false;
+    let temperature = 29.5;
+
+    const pageTitle = document.getElementById("pageTitle");
+    const langToggleBtn = document.getElementById("langToggleBtn");
+    const systemStatus = document.getElementById("systemStatus");
+    const alertBanner = document.getElementById("alertBanner");
+    const thresholdCardLabel = document.getElementById("thresholdCardLabel");
+    const thresholdSummaryText = document.getElementById("thresholdSummaryText");
+    const thresholdSlider = document.getElementById("thresholdSlider");
+
+    const tankCardLabel = document.getElementById("tankCardLabel");
+    const tankLevelValue = document.getElementById("tankLevelValue");
+    const tankBarFill = document.getElementById("tankBarFill");
+    const tankLitersText = document.getElementById("tankLitersText");
+    const refillTankBtn = document.getElementById("refillTankBtn");
+
+    const waterUsedLabel = document.getElementById("waterUsedLabel");
+    const waterUsedValue = document.getElementById("waterUsedValue");
+    const waterUsedSub = document.getElementById("waterUsedSub");
+
+    const flowCardLabel = document.getElementById("flowCardLabel");
+    const flowValue = document.getElementById("flowValue");
+    const flowSub = document.getElementById("flowSub");
+
+    const tempCardLabel = document.getElementById("tempCardLabel");
+    const tempValue = document.getElementById("tempValue");
+    const activeCountText = document.getElementById("activeCountText");
+    const logCardLabel = document.getElementById("logCardLabel");
+    const activityLog = document.getElementById("activityLog");
+
+    const zones = {
+      1: {
+        id: 1,
+        nameEn: "Zone 1",
+        nameTe: "జోన్ 1",
+        crop: "vegetables",
+        isOn: false,
+        moisture: 42,
+        flowRate: 14.5,
+        alerted: false,
+        titleEl: document.getElementById("zone1Title"),
+        cropLabelEl: document.getElementById("zone1CropLabel"),
+        cropSelect: document.getElementById("zone1CropSelect"),
+        moistureLabelEl: document.getElementById("zone1MoistureLabel"),
+        card: document.getElementById("zone1Card"),
+        badge: document.getElementById("zone1Badge"),
+        moistureEl: document.getElementById("zone1Moisture"),
+        adviceEl: document.getElementById("zone1Advice"),
+        btn: document.getElementById("zone1Btn"),
+      },
+      2: {
+        id: 2,
+        nameEn: "Zone 2",
+        nameTe: "జోన్ 2",
+        crop: "vegetables",
+        isOn: false,
+        moisture: 28,
+        flowRate: 14.5,
+        alerted: false,
+        titleEl: document.getElementById("zone2Title"),
+        cropLabelEl: document.getElementById("zone2CropLabel"),
+        cropSelect: document.getElementById("zone2CropSelect"),
+        moistureLabelEl: document.getElementById("zone2MoistureLabel"),
+        card: document.getElementById("zone2Card"),
+        badge: document.getElementById("zone2Badge"),
+        moistureEl: document.getElementById("zone2Moisture"),
+        adviceEl: document.getElementById("zone2Advice"),
+        btn: document.getElementById("zone2Btn"),
+      },
+    };
+
+    function getZoneName(zone) {
+      return currentLang === "te" ? zone.nameTe : zone.nameEn;
+    }
+
+    function addLog(message) {
+      const time = new Date().toLocaleTimeString();
+      const item = document.createElement("li");
+      item.textContent = `[${time}] ${message}`;
+      activityLog.prepend(item);
+    }
+
+    function syncCropDropdownLabels(t) {
+      Object.values(zones).forEach((zone) => {
+        Array.from(zone.cropSelect.options).forEach((opt) => {
+          opt.textContent = t.crops[opt.value];
+        });
+        zone.cropSelect.value = zone.crop;
+      });
+    }
+
+    function updateUI() {
+      const t = TEXT[currentLang];
+      let activeCount = 0;
+      let totalFlow = 0;
+      const warnings = [];
+
+      pageTitle.textContent = t.pageTitle;
+      langToggleBtn.textContent = t.switchLangBtn;
+      thresholdCardLabel.textContent = t.thresholdLabel;
+      thresholdSummaryText.textContent = t.thresholdSummary(moistureThreshold);
+      thresholdSlider.value = moistureThreshold;
+
+      tankCardLabel.textContent = t.tankLabel;
+      refillTankBtn.textContent = t.refillBtn;
+      waterUsedLabel.textContent = t.waterUsedLabel;
+      waterUsedSub.textContent = t.waterUsedSub;
+      flowCardLabel.textContent = t.flowLabel;
+      flowSub.textContent = t.flowSub;
+      tempCardLabel.textContent = t.tempLabel;
+      logCardLabel.textContent = t.logLabel;
+
+      syncCropDropdownLabels(t);
+
+      Object.values(zones).forEach((zone) => {
+        const zoneName = getZoneName(zone);
+        const cropName = t.crops[zone.crop];
+        const roundedMoisture = Math.round(zone.moisture);
+        const isLow = roundedMoisture < moistureThreshold;
+
+        zone.titleEl.textContent = zoneName;
+        zone.cropLabelEl.textContent = t.cropLabel;
+        zone.moistureLabelEl.textContent = t.soilMoisture;
+        zone.moistureEl.textContent = `${roundedMoisture}%`;
+
+        if (zone.isOn) {
+          activeCount += 1;
+          totalFlow += zone.flowRate;
+          zone.btn.textContent = t.turnOff(zoneName);
+          zone.btn.classList.add("running");
+        } else {
+          zone.btn.textContent = t.turnOn(zoneName);
+          zone.btn.classList.remove("running");
+        }
+
+        if (isLow) {
+          warnings.push(t.zoneWarnText(zoneName, roundedMoisture, moistureThreshold));
+          zone.card.classList.add("low-moisture");
+          zone.adviceEl.classList.add("needs-water");
+
+          if (zone.isOn) {
+            zone.badge.textContent = t.onLowBadge;
+            zone.badge.classList.remove("warn");
+            zone.badge.classList.add("on");
+            zone.adviceEl.textContent = t.adviceWatering(roundedMoisture, moistureThreshold);
+          } else {
+            zone.badge.textContent = t.lowMoistureBadge;
+            zone.badge.classList.remove("on");
+            zone.badge.classList.add("warn");
+            zone.adviceEl.textContent = t.adviceDry(cropName, moistureThreshold);
+          }
+
+          if (!zone.alerted) {
+            addLog(`${zoneName}: ${roundedMoisture}% (< ${moistureThreshold}%).`);
+            zone.alerted = true;
+          }
+        } else {
+          zone.card.classList.remove("low-moisture");
+          zone.adviceEl.classList.remove("needs-water");
+          zone.badge.classList.remove("warn");
+          zone.alerted = false;
+
+          if (zone.isOn) {
+            zone.badge.textContent = t.onBadge;
+            zone.badge.classList.add("on");
+            zone.adviceEl.textContent = t.adviceWatering(roundedMoisture, moistureThreshold);
+          } else {
+            zone.badge.textContent = t.offBadge;
+            zone.badge.classList.remove("on");
+            zone.adviceEl.textContent = t.adviceHealthy;
+          }
+        }
+      });
+
+      const tankPercent = Math.round((tankLiters / TANK_CAPACITY_LITERS) * 100);
+      tankLevelValue.textContent = `${tankPercent}%`;
+      tankLitersText.textContent = `${tankLiters.toFixed(1)} L / ${TANK_CAPACITY_LITERS} L`;
+      tankBarFill.style.width = `${tankPercent}%`;
+
+      if (tankPercent <= 20) {
+        tankBarFill.classList.add("low");
+        warnings.push(t.tankWarnText(tankPercent));
+        if (!tankLowAlerted) {
+          addLog(`Tank low: ${tankPercent}% (${tankLiters.toFixed(1)} L).`);
+          tankLowAlerted = true;
+        }
+      } else {
+        tankBarFill.classList.remove("low");
+        tankLowAlerted = false;
+      }
+
+      if (warnings.length > 0) {
+        alertBanner.textContent = `${t.bannerPrefix}${warnings.join(" | ")}.`;
+        alertBanner.classList.add("visible");
+      } else {
+        alertBanner.classList.remove("visible");
+      }
+
+      waterUsedValue.textContent = `${totalWaterUsed.toFixed(1)} L`;
+      flowValue.textContent = `${totalFlow.toFixed(1)} L/min`;
+      tempValue.textContent = `${temperature.toFixed(1)}°C`;
+      activeCountText.textContent = t.activeZones(activeCount);
+
+      if (activeCount > 0) {
+        systemStatus.textContent = t.zonesOn(activeCount);
+        systemStatus.classList.add("on");
+      } else {
+        systemStatus.textContent = t.allOff;
+        systemStatus.classList.remove("on");
+      }
+    }
+
+    langToggleBtn.addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "te" : "en";
+      updateUI();
+    });
+
+    thresholdSlider.addEventListener("input", (event) => {
+      moistureThreshold = Number(event.target.value);
+      Object.values(zones).forEach((z) => {
+        z.crop = "custom";
+      });
+      updateUI();
+    });
+
+    Object.values(zones).forEach((zone) => {
+      zone.cropSelect.addEventListener("change", (event) => {
+        const selectedCrop = event.target.value;
+        zone.crop = selectedCrop;
+        if (CROP_THRESHOLDS[selectedCrop]) {
+          moistureThreshold = CROP_THRESHOLDS[selectedCrop];
+          addLog(`${getZoneName(zone)} crop set to ${TEXT[currentLang].crops[selectedCrop]} (threshold ${moistureThreshold}%).`);
+        }
+        updateUI();
+      });
+
+      zone.btn.addEventListener("click", () => {
+        if (!zone.isOn && tankLiters <= 0) {
+          addLog(`${getZoneName(zone)}: Tank empty. Refill tank first.`);
+          return;
+        }
+        zone.isOn = !zone.isOn;
+        addLog(`${getZoneName(zone)}: ${zone.isOn ? "ON" : "OFF"}.`);
+        updateUI();
+      });
+    });
+
+    refillTankBtn.addEventListener("click", () => {
+      tankLiters = TANK_CAPACITY_LITERS;
+      addLog("Tank refilled: 100% (500.0 L).");
+      updateUI();
+    });
+
+    setInterval(() => {
+      let intervalFlowLiters = 0;
+
+      Object.values(zones).forEach((zone) => {
+        if (zone.isOn) {
+          zone.moisture = Math.min(95, zone.moisture + 2.5);
+          intervalFlowLiters += (zone.flowRate / 60) * UPDATE_INTERVAL_SECONDS;
+        } else {
+          zone.moisture = Math.max(15, zone.moisture - 0.6);
+        }
+      });
+
+      if (intervalFlowLiters > 0) {
+        const actualDispensed = Math.min(tankLiters, intervalFlowLiters);
+        totalWaterUsed += actualDispensed;
+        tankLiters = Math.max(0, tankLiters - actualDispensed);
+
+        if (tankLiters === 0) {
+          Object.values(zones).forEach((zone) => {
+            zone.isOn = false;
+          });
+          addLog("Tank empty (0%): All zones turned OFF.");
+        }
+      }
+
+      const delta = (Math.random() - 0.5) * 0.4;
+      temperature = Math.min(42, Math.max(18, temperature + delta));
+
+      updateUI();
+    }, UPDATE_INTERVAL_SECONDS * 1000);
+
+    updateUI();
+  </script>
+</body>
+</html>
